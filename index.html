@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quick Stop Ultra - Precision Edition</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Montserrat:wght@400;700;900&display=swap');
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Montserrat', sans-serif;
+            background-color: #05050a;
+            color: #ffffff;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            overflow: hidden;
+            user-select: none;
+        }
+
+        .bg-decorations {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            pointer-events: none;
+            z-index: 1;
+            opacity: 0.04;
+        }
+        .bg-icon {
+            position: absolute;
+            font-size: 15rem;
+            font-weight: 900;
+        }
+        .icon-left { top: 10%; left: 5%; transform: rotate(-15deg); }
+        .icon-right { bottom: 10%; right: 5%; transform: rotate(15deg); }
+
+        .screen {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 20px;
+            z-index: 10;
+            transition: opacity 0.3s ease, visibility 0.3s;
+        }
+
+        .hidden {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+        }
+
+        h1 {
+            font-size: 4rem;
+            font-weight: 900;
+            margin: 0;
+            text-transform: uppercase;
+            letter-spacing: 8px;
+            color: #ffffff;
+            text-shadow: 0 4px 20px rgba(255, 255, 255, 0.1);
+        }
+
+        .subtitle {
+            font-size: 1.2rem;
+            color: #8892b0;
+            text-transform: uppercase;
+            letter-spacing: 4px;
+            margin-top: 10px;
+            margin-bottom: 5vh;
+        }
+
+        .timer-display {
+            font-family: 'Share Tech Mono', monospace;
+            font-size: 18rem;
+            font-weight: bold;
+            color: #00f5ff;
+            text-shadow: 0 0 50px rgba(0, 245, 255, 0.3);
+            background: rgba(255, 255, 255, 0.02);
+            border: 2px solid rgba(255, 255, 255, 0.05);
+            padding: 40px 80px;
+            border-radius: 30px;
+            letter-spacing: 0.15em;
+            display: inline-flex;
+            justify-content: center;
+            align-items: center;
+            min-width: 80%;
+            margin-bottom: 5vh;
+            white-space: nowrap;
+        }
+
+        .timer-separator {
+            display: inline-block;
+            width: 1ch;
+            text-align: center;
+            color: rgba(255, 255, 255, 0.3);
+        }
+
+        .instruction {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #00adb5;
+            letter-spacing: 5px;
+            text-transform: uppercase;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 0.5; transform: scale(0.98); }
+            50% { opacity: 1; transform: scale(1); }
+        }
+
+        #lose-screen {
+            background-color: #1a0508;
+            background-image: radial-gradient(circle, #2d0b11 0%, #050203 100%);
+        }
+
+        #victory-screen {
+            background-color: #0a190f;
+            background-image: radial-gradient(circle, #0f301b 0%, #020503 100%);
+        }
+
+        .status-title {
+            font-size: 6rem;
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: 10px;
+            margin: 0 0 20px 0;
+        }
+
+        .lose-text { color: #ff334b; text-shadow: 0 0 30px rgba(255, 51, 75, 0.5); }
+        .win-text { color: #00ff87; text-shadow: 0 0 30px rgba(0, 255, 135, 0.5); }
+
+        .status-desc {
+            font-size: 1.8rem;
+            color: #ccd6f6;
+            margin-bottom: 40px;
+            letter-spacing: 2px;
+        }
+
+        .final-score-box {
+            font-family: 'Share Tech Mono', monospace;
+            font-size: 10rem;
+            letter-spacing: 0.15em;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 20px 60px;
+            border-radius: 20px;
+            margin-bottom: 50px;
+        }
+
+        .lose-score { color: #ff7686; }
+        .win-score { color: #00ff87; }
+
+        .action-btn {
+            font-family: 'Montserrat', sans-serif;
+            font-weight: 900;
+            text-transform: uppercase;
+            border: none;
+            padding: 20px 60px;
+            font-size: 1.5rem;
+            letter-spacing: 4px;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            transition: all 0.2s ease;
+        }
+
+        .btn-lose { background-color: #ff334b; color: #fff; }
+        .btn-lose:hover { background-color: #ff5c70; transform: scale(1.05); }
+
+        .btn-win { background-color: #00ff87; color: #05050a; }
+        .btn-win:hover { background-color: #33ff9f; transform: scale(1.05); }
+
+        /* PUNTINO SEGRETO IN BASSO A DESTRA */
+        #secret-dot {
+            position: fixed;
+            bottom: 15px;
+            right: 15px;
+            width: 8px;
+            height: 8px;
+            background-color: #ff334b;
+            border-radius: 50%;
+            z-index: 100;
+            opacity: 0;
+            transition: opacity 0.1s ease;
+            pointer-events: none;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="bg-decorations">
+        <div class="bg-icon icon-left">⏱</div>
+        <div class="bg-icon icon-right">?</div>
+    </div>
+
+    <div id="secret-dot"></div>
+
+    <div class="screen" id="game-screen">
+        <h1>Quick Stop Pro</h1>
+        <div class="subtitle">System Precision Challenge</div>
+
+        <div class="timer-display">
+            <span id="digit-1">0</span>
+            <span id="digit-2">0</span>
+            <span class="timer-separator">:</span>
+            <span id="digit-3">0</span>
+            <span id="digit-4">0</span>
+        </div>
+
+        <div class="instruction" id="instruction">Premi Spazio per Avviare</div>
+    </div>
+
+    <div class="screen hidden" id="lose-screen">
+        <div class="status-title lose-text">Tentativo Fallito</div>
+        <div class="status-desc">Precisione insufficiente. Riprova!</div>
+        
+        <div class="final-score-box lose-score">
+            <span id="lose-digit-1">0</span>
+            <span id="lose-digit-2">0</span>
+            <span class="timer-separator">:</span>
+            <span id="lose-digit-3">0</span>
+            <span id="lose-digit-4">0</span>
+        </div>
+
+        <button class="action-btn btn-lose" onclick="resetGioco()">Riprova (Spazio)</button>
+    </div>
+
+    <div class="screen hidden" id="victory-screen">
+        <div class="status-title win-text">Target Raggiunto</div>
+        <div class="status-desc">Incredibile! Precisione millimetrica registrata!</div>
+        
+        <div class="final-score-box win-score">
+            <span>1</span><span>0</span><span class="timer-separator">:</span><span>0</span><span>0</span>
+        </div>
+
+        <button class="action-btn btn-win" onclick="resetGioco()">Gioca Ancora (Spazio)</button>
+    </div>
+
+<script>
+    let stato = "idle"; 
+    let millisecondiTotali = 0;
+    let tempoInizio;
+    let intervallo;
+    let cheatAttivo = false;
+
+    const gameScreen = document.getElementById('game-screen');
+    const loseScreen = document.getElementById('lose-screen');
+    const victoryScreen = document.getElementById('victory-screen');
+    const instruction = document.getElementById('instruction');
+    const secretDot = document.getElementById('secret-dot');
+
+    const d1 = document.getElementById('digit-1');
+    const d2 = document.getElementById('digit-2');
+    const d3 = document.getElementById('digit-3');
+    const d4 = document.getElementById('digit-4');
+
+    const ld1 = document.getElementById('lose-digit-1');
+    const ld2 = document.getElementById('lose-digit-2');
+    const ld3 = document.getElementById('lose-digit-3');
+    const ld4 = document.getElementById('lose-digit-4');
+
+    // Ascolto tastiera
+    document.addEventListener('keydown', function(event) {
+        if (event.code === 'Space') {
+            event.preventDefault();
+            gestisciInput();
+        }
+        if (event.code === 'Enter') {
+            event.preventDefault();
+            toggleCheat();
+        }
+    });
+
+    document.addEventListener('pointerdown', function(event) {
+        if (!event.target.classList.contains('action-btn')) {
+            gestisciInput();
+        }
+    });
+
+    // Funzione per attivare/disattivare il trucco
+    function toggleCheat() {
+        cheatAttivo = !cheatAttivo;
+        if (cheatAttivo) {
+            secretDot.style.opacity = "0.6"; // Mostra il pallino rosso
+        } else {
+            secretDot.style.opacity = "0";   // Nasconde il pallino rosso
+        }
+    }
+
+    function gestisciInput() {
+        if (stato === "idle") {
+            avviaCronometro();
+        } else if (stato === "running") {
+            fermaCronometro();
+        } else if (stato === "result_lose" || stato === "result_win") {
+            resetGioco();
+        }
+    }
+
+    function avviaCronometro() {
+        stato = "running";
+        millisecondiTotali = 0;
+        aggiornaCifre(0, d1, d2, d3, d4);
+        instruction.innerText = "Stoppa a 10:00!";
+
+        tempoInizio = Date.now();
+        
+        intervallo = setInterval(() => {
+            millisecondiTotali = Date.now() - tempoInizio;
+            aggiornaCifre(millisecondiTotali, d1, d2, d3, d4);
+        }, 10);
+    }
+
+    function fermaCronometro() {
+        clearInterval(intervallo);
+        
+        let centesimiArrotondati = Math.floor(millisecondiTotali / 10);
+
+        // Se il cheat è attivo ed è tra 9:50 (950 centesimi) e 10:50 (1050 centesimi)
+        if (cheatAttivo && centesimiArrotondati >= 950 && centesimiArrotondati <= 1050) {
+            centesimiArrotondati = 1000; // Forza il risultato a 10:00
+        }
+
+        if (centesimiArrotondati === 1000) {
+            stato = "result_win";
+            passaASchermata(victoryScreen);
+        } else {
+            stato = "result_lose";
+            aggiornaCifre(millisecondiTotali, ld1, ld2, ld3, ld4);
+            passaASchermata(loseScreen);
+        }
+    }
+
+    function passaASchermata(schermataTarget) {
+        gameScreen.classList.add('hidden');
+        loseScreen.classList.add('hidden');
+        victoryScreen.classList.add('hidden');
+        schermataTarget.classList.remove('hidden');
+    }
+
+    function resetGioco() {
+        stato = "idle";
+        millisecondiTotali = 0;
+        aggiornaCifre(0, d1, d2, d3, d4);
+        instruction.innerText = "Premi Spazio per Avviare";
+        passaASchermata(gameScreen);
+    }
+
+    function aggiornaCifre(ms, span1, span2, span3, span4) {
+        let secondi = Math.floor(ms / 1000);
+        let centesimi = Math.floor((ms % 1000) / 10);
+        
+        let strSec = secondi.toString().padStart(2, '0');
+        let strCent = centesimi.toString().padStart(2, '0');
+        
+        span1.innerText = strSec[0];
+        span2.innerText = strSec[1];
+        span3.innerText = strCent[0];
+        span4.innerText = strCent[1];
+    }
+</script>
+
+</body>
+</html>
